@@ -1,55 +1,51 @@
 class TennisGame:
-    def __init__(self, player1_name, player2_name):
+    def __init__(self, player1_name: str, player2_name: str) -> None:
         self.player1_name = player1_name
         self.player2_name = player2_name
-        self.m_score1 = 0
-        self.m_score2 = 0
+        self.player1_score = 0
+        self.player2_score = 0
 
-    def won_point(self, player_name):
+    def won_point(self, player_name: str) -> None:
         if player_name == "player1":
-            self.m_score1 = self.m_score1 + 1
+            self.player1_score += 1
         else:
-            self.m_score2 = self.m_score2 + 1
+            self.player2_score += 1
 
-    def get_score(self):
-        score = ""
-        temp_score = 0
+    def get_score(self) -> str:
+        WINNING_CRITERIA = 4
 
-        if self.m_score1 == self.m_score2:
-            if self.m_score1 == 0:
-                score = "Love-All"
-            elif self.m_score1 == 1:
-                score = "Fifteen-All"
-            elif self.m_score1 == 2:
-                score = "Thirty-All"
-            else:
-                score = "Deuce"
-        elif self.m_score1 >= 4 or self.m_score2 >= 4:
-            minus_result = self.m_score1 - self. m_score2
+        score_dict = {
+            0: "Love",
+            1: "Fifteen",
+            2: "Thirty",
+            3: "Forty",
+        }
 
-            if minus_result == 1:
-                score = "Advantage player1"
-            elif minus_result == -1:
-                score = "Advantage player2"
-            elif minus_result >= 2:
-                score = "Win for player1"
-            else:
-                score = "Win for player2"
-        else:
-            for i in range(1, 3):
-                if i == 1:
-                    temp_score = self.m_score1
-                else:
-                    score = score + "-"
-                    temp_score = self.m_score2
+        if self.player1_score == self.player2_score:
+            return self._tie_score()
+        elif self.player1_score >= WINNING_CRITERIA or self.player2_score >= WINNING_CRITERIA:
+            return self._advantage_score()
 
-                if temp_score == 0:
-                    score = score + "Love"
-                elif temp_score == 1:
-                    score = score + "Fifteen"
-                elif temp_score == 2:
-                    score = score + "Thirty"
-                elif temp_score == 3:
-                    score = score + "Forty"
+        return f"{score_dict[self.player1_score]}-{score_dict[self.player2_score]}"
 
-        return score
+    def _tie_score(self) -> str:
+        match self.player1_score:
+            case 0:
+                return "Love-All"
+            case 1:
+                return "Fifteen-All"
+            case 2:
+                return "Thirty-All"
+            case _:
+                return "Deuce"
+
+    def _advantage_score(self) -> str:
+        score_difference = self.player1_score - self.player2_score
+
+        if score_difference == 1:
+            return "Advantage player1"
+        elif score_difference == -1:
+            return "Advantage player2"
+        elif score_difference >= 2:
+            return "Win for player1"
+        return "Win for player2"
